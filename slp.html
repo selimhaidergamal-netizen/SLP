@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SLP — Your Life, Tracked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050607; --bg-soft:#0A0B0D; --panel:#101214; --panel-alt:#16181B; --panel-hi:#1E2124;
+  --line:#2A2D3180; --line-solid:#2E3236;
+  --text:#E8E9EA; --muted:#8A8E93; --muted-2:#54585D;
+  --bat:#F2C230; --bat-dim:#5C4A14;
+  --blue:#5B8DEF; --blue-dim:#22335C;
+  --teal:#34D0C0; --teal-dim:#1D5A54;
+  --violet:#8B7CF6; --violet-dim:#443A7A;
+  --rose:#E0334F; --rose-dim:#4A1E28;
+  --amber:#F2C230; --amber-dim:#5C4A14;
+  --green:#3FCB77;
+  --radius:6px; --radius-sm:4px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(242,194,48,0.06), transparent 60%),
+    radial-gradient(ellipse 1200px 800px at 100% 100%, rgba(20,22,26,0.9), transparent 60%),
+    var(--bg);
+  color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Oswald',sans-serif;margin:0;letter-spacing:0.02em;text-transform:uppercase;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+input,select,textarea{font-family:'Inter',sans-serif;}
+::selection{background:var(--bat);color:#0a0a0a;}
+
+#app{display:flex;min-height:100vh;}
+.sidebar{width:210px;flex-shrink:0;background:linear-gradient(180deg,#0A0B0D,#08090A);border-right:1px solid var(--line-solid);padding:22px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 24px 8px;border-bottom:1px solid var(--line-solid);margin-bottom:14px;}
+.brand-mark{width:32px;height:32px;border-radius:3px;background:#0a0a0a;border:1.5px solid var(--bat);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald';font-weight:700;font-size:15px;color:var(--bat);clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);}
+.brand-name{font-family:'Oswald',sans-serif;font-weight:700;font-size:19px;letter-spacing:0.08em;color:var(--text);}
+.brand-sub{font-size:9.5px;color:var(--muted-2);margin-top:-1px;letter-spacing:0.05em;text-transform:uppercase;}
+.navlink{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:var(--radius-sm);color:var(--muted);font-weight:600;font-size:12.5px;letter-spacing:0.03em;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s;user-select:none;border-left:2px solid transparent;}
+.navlink svg{width:16px;height:16px;flex-shrink:0;opacity:.75;}
+.navlink:hover{background:var(--panel-alt);color:var(--text);}
+.navlink.active{background:var(--panel-alt);color:var(--bat);border-left:2px solid var(--bat);}
+.navlink.active svg{opacity:1;}
+.sidebar-foot{font-size:10px;color:var(--muted-2);padding:10px 8px;line-height:1.5;margin-top:auto;border-top:1px solid var(--line-solid);padding-top:14px;}
+
+.main{flex:1;min-width:0;padding:28px 32px 100px 32px;}
+.topline{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.page-title{font-size:24px;font-weight:700;position:relative;padding-bottom:8px;}
+.page-title::after{content:"";position:absolute;left:0;bottom:0;width:46px;height:3px;background:var(--bat);}
+.page-sub{color:var(--muted);font-size:12.5px;margin-top:8px;text-transform:none;letter-spacing:0;}
+.mobile-topbar{display:none;}
+.mobile-tabbar{display:none;}
+
+.card{background:linear-gradient(180deg,var(--panel),#0D0E10);border:1px solid var(--line-solid);border-radius:var(--radius);padding:18px;position:relative;}
+.card::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--bat),transparent 60%);opacity:.5;}
+.card + .card{margin-top:14px;}
+.grid{display:grid;gap:14px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+.card-title{font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text);}
+.card-title .tag{font-size:9.5px;font-weight:600;color:var(--muted-2);text-transform:uppercase;letter-spacing:.06em;}
+.stat-big{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;color:var(--bat);}
+.stat-label{font-size:11.5px;color:var(--muted);margin-top:2px;}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:3px;font-size:10.5px;font-weight:700;background:var(--panel-alt);color:var(--muted);border:1px solid var(--line-solid);text-transform:uppercase;letter-spacing:.04em;}
+.pill.blue{color:var(--blue);border-color:var(--blue-dim);background:rgba(91,141,239,.1);}
+.pill.teal{color:var(--teal);border-color:var(--teal-dim);background:rgba(52,208,192,.08);}
+.pill.violet{color:var(--violet);border-color:var(--violet-dim);background:rgba(139,124,246,.1);}
+.pill.rose{color:var(--rose);border-color:var(--rose-dim);background:rgba(224,51,79,.1);}
+.pill.green{color:var(--green);border-color:#1f5c3a;background:rgba(63,203,119,.08);}
+
+.btn{border-radius:var(--radius-sm);padding:9px 14px;border:1px solid var(--line-solid);background:var(--panel-alt);color:var(--text);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;transition:transform .1s,background .15s,border-color .15s;}
+.btn:hover{background:var(--panel-hi);border-color:var(--muted-2);}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--bat);color:#0a0a0a;border:1px solid var(--bat);}
+.btn-primary:hover{filter:brightness(1.1);}
+.btn-teal{background:var(--teal);color:#04211d;border:none;}
+.btn-violet{background:var(--violet);color:#f4f2ff;border:none;}
+.btn-danger{background:transparent;border:1px solid var(--rose-dim);color:var(--rose);}
+.btn-danger:hover{background:rgba(224,51,79,.1);}
+.btn-ghost{background:transparent;border:1px solid var(--line-solid);color:var(--muted);}
+.btn-sm{padding:6px 10px;font-size:10.5px;border-radius:3px;}
+.btn-icon{padding:7px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--bg-soft);border:1px solid var(--line-solid);color:var(--text);border-radius:var(--radius-sm);padding:9px 11px;font-size:13px;width:100%;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--bat);}
+label{font-size:10.5px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+.field{margin-bottom:10px;}
+.row{display:flex;gap:8px;flex-wrap:wrap;}
+.row > *{flex:1;min-width:110px;}
+hr.sep{border:none;border-top:1px solid var(--line-solid);margin:14px 0;}
+.empty{color:var(--muted-2);font-size:12px;padding:16px 4px;text-align:center;}
+
+.hero{background:linear-gradient(135deg, rgba(242,194,48,.05), rgba(10,10,10,0)), var(--panel);border:1px solid var(--line-solid);border-radius:var(--radius);padding:24px;margin-bottom:14px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle, rgba(242,194,48,.12), transparent 70%);}
+.hero h2{font-size:19px;margin-bottom:6px;}
+.hero p{color:var(--muted);font-size:12.5px;line-height:1.6;margin:0;text-transform:none;letter-spacing:0;}
+.rings-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:16px;}
+.ring-item{text-align:center;}
+.ring-item .rlabel{font-size:9.5px;color:var(--muted);margin-top:5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.ring-item .rval{font-family:'IBM Plex Mono',monospace;font-size:12px;margin-top:1px;}
+
+.pie-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.pie{width:110px;height:110px;border-radius:50%;flex-shrink:0;border:2px solid var(--panel-hi);}
+.legend{flex:1;min-width:130px;display:flex;flex-direction:column;gap:7px;}
+.legend-row{display:flex;align-items:center;gap:7px;font-size:12px;}
+.legend-dot{width:8px;height:8px;flex-shrink:0;}
+.legend-row .lname{flex:1;color:var(--muted);}
+.legend-row .lval{font-family:'IBM Plex Mono',monospace;}
+
+.list-row{display:flex;align-items:center;gap:11px;padding:11px 3px;border-bottom:1px solid var(--line);}
+.list-row:last-child{border-bottom:none;}
+.list-row .icon-badge{width:30px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;background:var(--panel-hi)!important;}
+.list-row .main{flex:1;min-width:0;}
+.list-row .ttl{font-size:13px;font-weight:600;}
+.list-row .sub{font-size:11px;color:var(--muted-2);margin-top:1px;}
+.list-row .amt{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;flex-shrink:0;}
+.check{width:19px;height:19px;border-radius:3px;border:1.5px solid var(--line-solid);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--bg-soft);}
+.check.done{background:var(--bat);border-color:var(--bat);}
+.ttl.done{text-decoration:line-through;color:var(--muted-2);}
+
+.seg{display:flex;gap:4px;background:var(--bg-soft);border:1px solid var(--line-solid);border-radius:var(--radius-sm);padding:3px;margin-bottom:14px;flex-wrap:wrap;}
+.seg-btn{flex:1;text-align:center;padding:8px 10px;border-radius:3px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;}
+.seg-btn.active{background:var(--bat);color:#0a0a0a;}
+
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.cal-dow{font-size:9.5px;color:var(--muted-2);text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding-bottom:3px;}
+.cal-cell{aspect-ratio:1/0.85;border-radius:3px;background:var(--panel-alt);border:1px solid transparent;padding:5px;font-size:11.5px;color:var(--muted);cursor:pointer;position:relative;display:flex;flex-direction:column;gap:2px;}
+.cal-cell:hover{border-color:var(--line-solid);}
+.cal-cell.today{border-color:var(--bat);}
+.cal-cell.empty{background:transparent;cursor:default;}
+.cal-cell.selected{background:var(--panel-hi);border-color:var(--violet);}
+.cal-dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:auto;}
+.cal-dot{width:4px;height:4px;border-radius:50%;}
+
+.chat-box{display:flex;flex-direction:column;height:460px;}
+.chat-scroll{flex:1;overflow-y:auto;padding:6px 2px;display:flex;flex-direction:column;gap:11px;}
+.bubble{max-width:82%;padding:10px 13px;border-radius:4px;font-size:13px;line-height:1.55;text-transform:none;letter-spacing:0;}
+.bubble.me{align-self:flex-end;background:var(--violet);color:#f4f2ff;}
+.bubble.emi{align-self:flex-start;background:var(--panel-alt);border:1px solid var(--line-solid);border-left:2px solid var(--bat);white-space:pre-wrap;}
+.emi-avatar{width:24px;height:24px;border-radius:3px;background:#0a0a0a;border:1.5px solid var(--bat);flex-shrink:0;clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);}
+.emi-row{display:flex;gap:8px;align-items:flex-start;}
+.chat-input-row{display:flex;gap:8px;margin-top:10px;align-items:center;}
+.mic-btn{width:38px;height:38px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line-solid);background:var(--panel-alt);}
+.mic-btn.listening{background:var(--rose);border-color:var(--rose);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,51,79,.5)}70%{box-shadow:0 0 0 9px rgba(224,51,79,0)}100%{box-shadow:0 0 0 0 rgba(224,51,79,0)}}
+.typing-dots span{display:inline-block;width:5px;height:5px;background:var(--muted);border-radius:50%;margin-right:3px;animation:blink 1.2s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+.toggle{width:40px;height:23px;border-radius:3px;background:var(--panel-alt);border:1px solid var(--line-solid);position:relative;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.toggle.on{background:var(--bat);border-color:var(--bat);}
+.toggle .knob{width:17px;height:17px;border-radius:2px;background:#0a0a0a;position:absolute;top:2px;left:2px;transition:left .15s;}
+.toggle.on .knob{left:19px;background:#0a0a0a;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 3px;border-bottom:1px solid var(--line);}
+.setting-row:last-child{border-bottom:none;}
+.setting-row .stxt{font-size:13px;font-weight:600;}
+.setting-row .ssub{font-size:11px;color:var(--muted-2);margin-top:2px;}
+
+.banner{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--radius-sm);background:rgba(242,194,48,.08);border:1px solid var(--bat-dim);border-left:3px solid var(--bat);color:var(--bat);font-size:12.5px;font-weight:700;margin-bottom:14px;text-transform:uppercase;letter-spacing:.03em;}
+.banner.warn{background:rgba(224,51,79,.08);border-color:var(--rose-dim);border-left-color:var(--rose);color:#ff8fa0;}
+
+.progress-track{height:6px;border-radius:2px;background:var(--panel-alt);overflow:hidden;}
+.progress-fill{height:100%;border-radius:2px;transition:width .3s;}
+
+.proj-card{padding:14px;border-radius:var(--radius-sm);background:var(--panel-alt);border:1px solid var(--line-solid);border-left:3px solid var(--bat);margin-bottom:10px;}
+.proj-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.proj-top .pname{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em;}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0d0e10;border:1px solid var(--bat-dim);border-left:3px solid var(--bat);border-radius:var(--radius-sm);padding:12px 18px;font-size:12.5px;font-weight:600;z-index:80;box-shadow:0 10px 40px rgba(0,0,0,.6);display:flex;align-items:center;gap:10px;max-width:90vw;}
+@media(max-width:900px){.toast{bottom:80px;}}
+
+/* ---------- PHONE LAYOUT ---------- */
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main{padding:14px 12px 92px 12px;}
+  .mobile-topbar{display:flex;align-items:center;gap:9px;padding:14px 6px;position:sticky;top:0;background:linear-gradient(180deg,var(--bg) 80%,transparent);z-index:30;margin-bottom:2px;border-bottom:1px solid var(--line-solid);}
+  .mobile-tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0A0B0D;border-top:1px solid var(--line-solid);padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:50;justify-content:space-around;overflow-x:auto;}
+  .mtab{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted-2);font-size:8.5px;font-weight:700;padding:5px 6px;border-radius:3px;flex-shrink:0;text-transform:uppercase;}
+  .mtab.active{color:var(--bat);}
+  .mtab svg{width:18px;height:18px;}
+  .page-title{font-size:19px;}
+  .card{padding:15px;}
+  .btn{padding:12px 14px;font-size:12.5px;}
+  .btn-sm{padding:9px 12px;}
+  .check,.toggle{transform:scale(1.15);}
+  .stat-big{font-size:22px;}
+  .rings-wrap{justify-content:space-between;gap:10px;}
+  .ring-item svg{width:58px;height:58px;}
+}
+/* ---------- PC / WIDE LAYOUT ---------- */
+@media(min-width:1300px){
+  .main{padding:34px 46px 60px 46px;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .hero{padding:30px;}
+}
+::-webkit-scrollbar{width:7px;height:7px;}
+::-webkit-scrollbar-thumb{background:var(--panel-hi);border-radius:2px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sidebar">
+    <div class="brand"><div class="brand-mark">S</div><div><div class="brand-name">SLP</div><div class="brand-sub">your life, tracked</div></div></div>
+    <div id="navlinks"></div>
+    <div class="sidebar-foot">Every entry here saves for real. This is your life, not a demo.</div>
+  </div>
+  <div class="main">
+    <div class="mobile-topbar"><div class="brand-mark" style="width:24px;height:24px;font-size:12px;">S</div><div class="brand-name" style="font-size:15px;">SLP</div></div>
+    <div id="banners"></div>
+    <div id="page"></div>
+  </div>
+</div>
+<div class="mobile-tabbar" id="mobiletabs"></div>
+<div id="toast-holder"></div>
+
+<script>
+/* ============================================================
+   SLP — personal life tracker. window.storage-backed, private.
+============================================================ */
+const ICONS = {
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>`,
+  habits:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>`,
+  health:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 8.6a5.5 5.5 0 0 0-9.8-3.4A5.5 5.5 0 0 0 1.7 8.6c0 6 9.3 10.9 9.3 10.9s9.8-4.9 9.8-10.9z"/></svg>`,
+  projects:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l3-4h12l3 4M3 7v13h18V7M3 7h18"/></svg>`,
+  calendar:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+  finance:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1 3 2.2c0 3-6 1.3-6 4.3 0 1.3 1.3 2.5 3 2.5s3-1.1 3-2.5"/></svg>`,
+  career:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>`,
+  emi:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`,
+  settings:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`,
+};
+const TABS = [
+  {id:'home',label:'Home',icon:'home'},
+  {id:'habits',label:'Habits',icon:'habits'},
+  {id:'health',label:'Health',icon:'health'},
+  {id:'projects',label:'Projects',icon:'projects'},
+  {id:'calendar',label:'Tasks',icon:'calendar'},
+  {id:'finance',label:'Finance',icon:'finance'},
+  {id:'career',label:'Career',icon:'career'},
+  {id:'emi',label:'Emi',icon:'emi'},
+  {id:'settings',label:'Settings',icon:'settings'},
+];
+
+let STATE = {
+  tab:'home',
+  calSelectedDate: todayStr(),
+  calMonthOffset: 0,
+  healthSeg: 'sleep',
+  profile: { name:'Soly', tone:'Supportive' },
+  finance: { allowance:2000, transactions:[], jimmy:{transactions:[]}, savings:{transactions:[]} },
+  tasks: [],
+  habits: [
+    {id:'h_smoking', name:'Smoking', builtin:true, logs:[], resetDate:null},
+    {id:'h_vaping', name:'Vaping', builtin:true, logs:[], resetDate:null},
+  ],
+  sleep: [],
+  skincare: { amDone:{}, pmDone:{} },
+  sports: [],
+  diet: [],
+  pantry: [],
+  projects: [],
+  ideas: [],
+  jobs: [],
+  automations: { carryOverTasks:true, lowBalanceAlert:true, lowBalanceThreshold:200, voiceReplies:false, aiNudges:false, morningNudge:false, notifPermission:'default' },
+  chat: [],
+  lastNudgeCheck: null,
+};
+let listening=false, recognition=null, nudgeTimer=null;
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtMoney(n){ const s=Math.round(n*100)/100; return (s<0?'-':'')+Math.abs(s).toLocaleString(undefined,{maximumFractionDigits:2})+' EGP'; }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function monthName(d){ return d.toLocaleString(undefined,{month:'long',year:'numeric'}); }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function greetWord(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+
+/* ---------------- storage ---------------- */
+async function loadAll(){
+  const keys=['profile','finance','tasks','habits','sleep','skincare','sports','diet','pantry','projects','ideas','jobs','automations','chat'];
+  for(const k of keys){
+    try{ const r=await window.storage.get('slp:'+k); if(r&&r.value){ STATE[k]=mergeDefaults(STATE[k], JSON.parse(r.value)); } }catch(e){}
+  }
+  applyAutomations();
+}
+function mergeDefaults(def,val){
+  if(Array.isArray(def)) return Array.isArray(val)?val:def;
+  if(typeof def==='object'&&def!==null) return Object.assign({},def,val);
+  return val;
+}
+async function save(key){ try{ await window.storage.set('slp:'+key, JSON.stringify(STATE[key])); }catch(e){ console.error('save failed',key,e); } }
+
+function applyAutomations(){
+  const t=todayStr();
+  if(STATE.automations.carryOverTasks){
+    let changed=false;
+    STATE.tasks.forEach(task=>{ if(!task.done && task.date && task.date<t){ task.date=t; changed=true; } });
+    if(changed) save('tasks');
+  }
+}
+
+/* ---------------- toast / nudges ---------------- */
+function showToast(text, ms=5000){
+  const holder=document.getElementById('toast-holder');
+  const el=document.createElement('div');
+  el.className='toast';
+  el.innerHTML=`<div class="emi-avatar" style="width:20px;height:20px;"></div><div>${escapeHtml(text)}</div>`;
+  holder.appendChild(el);
+  setTimeout(()=>el.remove(), ms);
+  if(STATE.automations.notifPermission==='granted' && document.hidden===false){
+    try{ new Notification('SLP', {body:text}); }catch(e){}
+  }
+}
+const NUDGE_LINES = [
+  "Hey — got a sec? One small task, that's all.",
+  "Idea for one of your projects: what if you just did the tiniest next step right now?",
+  "Checking in — how's the day going so far?",
+  "No pressure, just a nudge: your Habits tab is right there if you want to log anything.",
+  "Remember: progress, not perfection. You're doing fine.",
+];
+function maybeNudge(){
+  if(!STATE.automations.aiNudges) return;
+  const line = NUDGE_LINES[Math.floor(Math.random()*NUDGE_LINES.length)];
+  showToast(line);
+}
+function checkMorningNudge(){
+  if(!STATE.automations.morningNudge) return;
+  const h=new Date().getHours();
+  if(h>=6 && h<11 && STATE.lastNudgeCheck!==todayStr()){
+    STATE.lastNudgeCheck = todayStr();
+    const fridgeList = STATE.pantry.length? STATE.pantry.map(p=>p.item).join(', ') : 'nothing logged yet';
+    showToast(`${greetWord()}, ${STATE.profile.name}. Quick reset: tidy your space, then breakfast — pantry has: ${fridgeList}.`, 8000);
+  }
+}
+
+/* ---------------- nav / shell ---------------- */
+function renderNav(){
+  const nav=document.getElementById('navlinks');
+  nav.innerHTML = TABS.map(t=>`<div class="navlink ${STATE.tab===t.id?'active':''}" data-tab="${t.id}">${ICONS[t.icon]}<span>${t.label}</span></div>`).join('');
+  nav.querySelectorAll('.navlink').forEach(el=>el.addEventListener('click',()=>switchTab(el.dataset.tab)));
+  const mtabs=document.getElementById('mobiletabs');
+  mtabs.innerHTML = TABS.map(t=>`<div class="mtab ${STATE.tab===t.id?'active':''}" data-tab="${t.id}">${ICONS[t.icon]}<span>${t.label}</span></div>`).join('');
+  mtabs.querySelectorAll('.mtab').forEach(el=>el.addEventListener('click',()=>switchTab(el.dataset.tab)));
+}
+function switchTab(id){ STATE.tab=id; renderNav(); renderPage(); }
+function renderBanners(){
+  const el=document.getElementById('banners'); let html='';
+  const remaining=financeRemaining();
+  if(STATE.automations.lowBalanceAlert && remaining<STATE.automations.lowBalanceThreshold){
+    html+=`<div class="banner warn">⚠️ Low balance: your main allowance is down to ${fmtMoney(remaining)}.</div>`;
+  }
+  el.innerHTML=html;
+}
+function renderPage(){
+  const p=document.getElementById('page');
+  if(STATE.tab==='home') p.innerHTML=pageHome();
+  else if(STATE.tab==='habits') p.innerHTML=pageHabits();
+  else if(STATE.tab==='health') p.innerHTML=pageHealth();
+  else if(STATE.tab==='projects') p.innerHTML=pageProjects();
+  else if(STATE.tab==='calendar') p.innerHTML=pageCalendar();
+  else if(STATE.tab==='finance') p.innerHTML=pageFinance();
+  else if(STATE.tab==='career') p.innerHTML=pageCareer();
+  else if(STATE.tab==='emi') p.innerHTML=pageEmi();
+  else if(STATE.tab==='settings') p.innerHTML=pageSettings();
+  renderBanners();
+  bindPageEvents();
+  if(STATE.tab==='emi') scrollChatBottom();
+}
+
+/* ============================================================ FINANCE */
+function financeSpentThisMonth(){ const m=todayStr().slice(0,7); return STATE.finance.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(m)).reduce((s,t)=>s+t.amount,0); }
+function financeIncomeExtraThisMonth(){ const m=todayStr().slice(0,7); return STATE.finance.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((s,t)=>s+t.amount,0); }
+function financeRemaining(){ return STATE.finance.allowance + financeIncomeExtraThisMonth() - financeSpentThisMonth(); }
+function accBalance(acc){ return STATE.finance[acc].transactions.reduce((s,t)=>s+(t.type==='in'?t.amount:-t.amount),0); }
+function categoryBreakdown(){ const m=todayStr().slice(0,7); const map={}; STATE.finance.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(m)).forEach(t=>{ map[t.category]=(map[t.category]||0)+t.amount; }); return map; }
+const CAT_COLORS=['#5B8DEF','#34D0C0','#8B7CF6','#F0546B','#4ADE80','#F2A03D','#F2E33D'];
+function pieSVGStyle(map){
+  const entries=Object.entries(map); const total=entries.reduce((s,[,v])=>s+v,0);
+  if(total<=0) return {bg:'conic-gradient(var(--panel-alt) 0 360deg)', legend:[]};
+  let acc=0; const stops=[]; const legend=[];
+  entries.forEach(([k,v],i)=>{ const start=acc/total*360; acc+=v; const end=acc/total*360; const color=CAT_COLORS[i%CAT_COLORS.length];
+    stops.push(`${color} ${start}deg ${end}deg`); legend.push({name:k,val:v,color,pct:Math.round(v/total*100)}); });
+  return {bg:`conic-gradient(${stops.join(',')})`, legend};
+}
+function pageFinance(){
+  const remaining=financeRemaining(), spent=financeSpentThisMonth();
+  const pctUsed=Math.min(100,Math.round(spent/STATE.finance.allowance*100));
+  const pie=pieSVGStyle(categoryBreakdown());
+  const jimmyBal=accBalance('jimmy'), savingsBal=accBalance('savings');
+  const recent=[...STATE.finance.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  return `
+  <div class="topline"><div><div class="page-title">Finance</div><div class="page-sub">Allowance ${fmtMoney(STATE.finance.allowance)}/month, in EGP</div></div></div>
+  <div class="grid grid-3">
+    <div class="card"><div class="card-title">Main allowance<span class="tag">this month</span></div><div class="stat-big" style="color:var(--blue)">${fmtMoney(remaining)}</div><div class="stat-label">remaining of ${fmtMoney(STATE.finance.allowance)}</div><div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${pctUsed}%;background:${pctUsed>85?'var(--rose)':'var(--blue)'}"></div></div></div>
+    <div class="card"><div class="card-title">Jimmy (dad's extra)<span class="tag">account</span></div><div class="stat-big" style="color:var(--violet)">${fmtMoney(jimmyBal)}</div><div class="stat-label">${STATE.finance.jimmy.transactions.length} entries</div></div>
+    <div class="card"><div class="card-title">Savings<span class="tag">account</span></div><div class="stat-big" style="color:var(--teal)">${fmtMoney(savingsBal)}</div><div class="stat-label">${STATE.finance.savings.transactions.length} entries</div></div>
+  </div>
+  <div class="grid grid-2" style="margin-top:14px;">
+    <div class="card">
+      <div class="card-title">Add to main allowance</div>
+      <div class="field"><label>What for</label><input id="fin-desc" type="text" placeholder="e.g. lunch, dad topped up"></div>
+      <div class="row"><div class="field"><label>Amount (EGP)</label><input id="fin-amt" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div class="field"><label>Type</label><select id="fin-type"><option value="expense">Expense</option><option value="income">Income (extra)</option></select></div></div>
+      <div class="row"><div class="field"><label>Category</label><select id="fin-cat"><option>Food</option><option>Transport</option><option>Fun</option><option>Subscriptions</option><option>Health</option><option>School</option><option>Other</option></select></div>
+        <div class="field"><label>Date</label><input id="fin-date" type="date" value="${todayStr()}"></div></div>
+      <button class="btn btn-primary" id="fin-add" style="width:100%;">Add</button>
+      <hr class="sep"><div class="card-title">Recent</div>
+      ${recent.length?recent.map(t=>`<div class="list-row"><div class="icon-badge" style="background:${t.type==='expense'?'rgba(240,84,107,.12)':'rgba(74,222,128,.12)'};">${t.type==='expense'?'💸':'➕'}</div><div class="main"><div class="ttl">${escapeHtml(t.desc||t.category)}</div><div class="sub">${t.category} · ${t.date}</div></div><div class="amt" style="color:${t.type==='expense'?'var(--rose)':'var(--green)'}">${t.type==='expense'?'-':'+'}${fmtMoney(t.amount)}</div><button class="btn btn-icon btn-ghost btn-sm" data-del-tx="${t.id}">✕</button></div>`).join(''):`<div class="empty">No transactions yet.</div>`}
+    </div>
+    <div class="card">
+      <div class="card-title">Where it's going<span class="tag">this month</span></div>
+      <div class="pie-wrap"><div class="pie" style="background:${pie.bg}"></div><div class="legend">${pie.legend.length?pie.legend.map(l=>`<div class="legend-row"><div class="legend-dot" style="background:${l.color}"></div><div class="lname">${l.name}</div><div class="lval">${fmtMoney(l.val)} · ${l.pct}%</div></div>`).join(''):`<div class="empty">Nothing spent yet.</div>`}</div></div>
+      <hr class="sep"><div class="card-title">Monthly allowance amount</div>
+      <div class="row"><input id="fin-allowance" type="number" value="${STATE.finance.allowance}"><button class="btn btn-ghost" id="fin-allowance-save">Update</button></div>
+      <hr class="sep"><div class="card-title">Move money between accounts</div>
+      <div class="row"><select id="tx-acc"><option value="jimmy">Jimmy</option><option value="savings">Savings</option></select><select id="tx-dir"><option value="in">Add in</option><option value="out">Take out</option></select></div>
+      <div class="row"><input id="tx-amt" type="number" min="0" step="0.01" placeholder="amount"><input id="tx-note" type="text" placeholder="note"></div>
+      <button class="btn btn-violet" id="tx-add" style="width:100%;">Log entry</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================ CALENDAR / TASKS */
+function tasksICS(){
+  let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//SLP//EN\n";
+  STATE.tasks.forEach(t=>{
+    const dt = (t.date||todayStr()).replace(/-/g,'') + 'T' + (t.time? t.time.replace(':','')+'00' : '090000');
+    ics += `BEGIN:VEVENT\nUID:${t.id}@slp\nDTSTAMP:${dt}\nDTSTART:${dt}\nSUMMARY:${(t.title||'').replace(/\n/g,' ')}\nDESCRIPTION:${t.category||''}\nEND:VEVENT\n`;
+  });
+  ics += "END:VCALENDAR";
+  return ics;
+}
+function downloadICS(){
+  const blob = new Blob([tasksICS()], {type:'text/calendar'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='slp-tasks.ics'; a.click();
+}
+function pageCalendar(){
+  const base=new Date(); base.setDate(1); base.setMonth(base.getMonth()+STATE.calMonthOffset);
+  const year=base.getFullYear(), month=base.getMonth();
+  const firstDow=new Date(year,month,1).getDay(); const daysInMonth=new Date(year,month+1,0).getDate(); const t=todayStr();
+  let cells=''; for(let i=0;i<firstDow;i++) cells+=`<div class="cal-cell empty"></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayTasks=STATE.tasks.filter(x=>x.date===ds);
+    const dots=dayTasks.slice(0,4).map(x=>`<div class="cal-dot" style="background:${x.done?'var(--green)':'var(--blue)'}"></div>`).join('');
+    cells+=`<div class="cal-cell ${ds===t?'today':''} ${ds===STATE.calSelectedDate?'selected':''}" data-date="${ds}"><div>${d}</div><div class="cal-dots">${dots}</div></div>`;
+  }
+  const selTasks=STATE.tasks.filter(x=>x.date===STATE.calSelectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const upcoming=[...STATE.tasks].filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  return `
+  <div class="topline"><div><div class="page-title">Tasks & Calendar</div><div class="page-sub">Write a task once — it lands on the calendar</div></div>
+    <button class="btn btn-ghost btn-sm" id="ics-export">⬇ Export to calendar (.ics)</button></div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">New task</div>
+      <div class="field"><label>Task</label><input id="task-title" type="text" placeholder="e.g. finish essay draft"></div>
+      <div class="row"><div class="field"><label>Date</label><input id="task-date" type="date" value="${STATE.calSelectedDate}"></div><div class="field"><label>Time (optional)</label><input id="task-time" type="time"></div></div>
+      <div class="row"><div class="field"><label>Category</label><select id="task-cat"><option>General</option><option>School</option><option>Chores</option><option>Health</option><option>Social</option><option>Work</option></select></div>
+      <div class="field"><label>Project (optional)</label><select id="task-proj"><option value="">— none —</option>${STATE.projects.map(pr=>`<option value="${pr.id}">${escapeHtml(pr.name)}</option>`).join('')}</select></div></div>
+      <button class="btn btn-primary" id="task-add" style="width:100%;">Add task</button>
+      <hr class="sep"><div class="card-title">Coming up</div>${upcoming.length?upcoming.map(taskRow).join(''):`<div class="empty">No open tasks — nice.</div>`}
+    </div>
+    <div class="card">
+      <div class="cal-head"><button class="btn btn-sm btn-ghost" id="cal-prev">‹ prev</button><h3>${monthName(base)}</h3><button class="btn btn-sm btn-ghost" id="cal-next">next ›</button></div>
+      <div class="cal-grid">${['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells}</div>
+      <hr class="sep"><div class="card-title">${STATE.calSelectedDate}<span class="tag">${selTasks.length} task${selTasks.length===1?'':'s'}</span></div>
+      ${selTasks.length?selTasks.map(taskRow).join(''):`<div class="empty">Nothing scheduled.</div>`}
+    </div>
+  </div>`;
+}
+function taskRow(x){
+  return `<div class="list-row"><div class="check ${x.done?'done':''}" data-toggle-task="${x.id}">${x.done?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#04210f" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>':''}</div>
+    <div class="main"><div class="ttl ${x.done?'done':''}">${escapeHtml(x.title)}</div><div class="sub">${x.category||''} ${x.time?'· '+x.time:''} · ${x.date}</div></div>
+    <button class="btn btn-icon btn-ghost btn-sm" data-del-task="${x.id}">✕</button></div>`;
+}
+
+/* ============================================================ HABITS */
+function habitStreakDays(h){
+  const start = h.resetDate || (h.logs.length? h.logs[0].ts.slice(0,10) : null);
+  const lastBad = h.logs.length? h.logs[h.logs.length-1].ts : null;
+  if(!lastBad) return null;
+  const since = h.resetDate ? new Date(h.resetDate) : new Date(lastBad);
+  const relevant = h.logs.filter(l => !h.resetDate || l.ts >= h.resetDate);
+  if(relevant.length===0) return Math.floor((Date.now()-since.getTime())/86400000);
+  const last = new Date(relevant[relevant.length-1].ts);
+  return Math.floor((Date.now()-last.getTime())/86400000);
+}
+function pageHabits(){
+  return `
+  <div class="topline"><div><div class="page-title">Habits</div><div class="page-sub">Track what you're cutting out — honestly, with no judgement</div></div></div>
+  <div class="grid grid-2">
+    ${STATE.habits.map(h=>{
+      const todayLogs = h.logs.filter(l=>l.ts.startsWith(todayStr()));
+      const streak = habitStreakDays(h);
+      return `<div class="card">
+        <div class="card-title">${escapeHtml(h.name)}<span class="pill rose">${todayLogs.length} today</span></div>
+        <div class="stat-big" style="color:var(--rose)">${streak===null?'—':streak}</div>
+        <div class="stat-label">day${streak===1?'':'s'} clean${h.resetDate?' since reset':''}</div>
+        <hr class="sep">
+        <div class="field"><label>Trigger (optional)</label><input type="text" class="habit-trigger" data-hid="${h.id}" placeholder="e.g. stress, after food, bored"></div>
+        <div class="field"><label>Mood (optional)</label><select class="habit-mood" data-hid="${h.id}"><option value="">—</option><option>Stressed</option><option>Bored</option><option>Anxious</option><option>Social</option><option>Tired</option><option>Fine</option></select></div>
+        <div class="row"><button class="btn btn-danger" data-log-habit="${h.id}" style="width:100%;">Log a slip</button></div>
+        <div class="row" style="margin-top:8px;"><button class="btn btn-ghost btn-sm" data-reset-habit="${h.id}" style="width:100%;">Reset streak (fresh start)</button>${h.builtin?'':`<button class="btn btn-ghost btn-sm" data-del-habit="${h.id}">✕</button>`}</div>
+        <div class="stat-label" style="margin-top:8px;">${h.logs.length} logged all time</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">Track another habit</div>
+    <div class="row"><input id="new-habit-name" type="text" placeholder="habit name, e.g. nail biting, doomscrolling"><button class="btn btn-primary" id="new-habit-add">Add habit</button></div>
+  </div>`;
+}
+
+/* ============================================================ HEALTH (sleep / skincare / sports / diet+pantry) */
+function pageHealth(){
+  const seg = STATE.healthSeg;
+  const segBtn=(id,label)=>`<div class="seg-btn ${seg===id?'active':''}" data-hseg="${id}">${label}</div>`;
+  let inner='';
+  if(seg==='sleep') inner = healthSleep();
+  else if(seg==='skincare') inner = healthSkincare();
+  else if(seg==='sports') inner = healthSports();
+  else inner = healthDiet();
+  return `
+  <div class="topline"><div><div class="page-title">Health</div><div class="page-sub">Sleep, skincare, sports, and food — in one place</div></div></div>
+  <div class="seg">${segBtn('sleep','Sleep')}${segBtn('skincare','Skincare')}${segBtn('sports','Sports')}${segBtn('diet','Diet & Pantry')}</div>
+  ${inner}`;
+}
+function healthSleep(){
+  const week = STATE.sleep.filter(s=>(Date.now()-new Date(s.date).getTime())<7*86400000);
+  const avg = week.length? (week.reduce((s,x)=>s+Number(x.hours||0),0)/week.length).toFixed(1) : '—';
+  const recent=[...STATE.sleep].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
+  return `<div class="grid grid-2">
+    <div class="card"><div class="card-title">Log sleep</div>
+      <div class="row"><div class="field"><label>Date</label><input id="sleep-date" type="date" value="${todayStr()}"></div><div class="field"><label>Bedtime</label><input id="sleep-bed" type="time"></div><div class="field"><label>Wake time</label><input id="sleep-wake" type="time"></div></div>
+      <div class="row"><div class="field"><label>Hours slept</label><input id="sleep-hours" type="number" step="0.1" min="0" placeholder="7.5"></div><div class="field"><label>Quality (1-5)</label><input id="sleep-quality" type="number" min="1" max="5" placeholder="4"></div></div>
+      <div class="field"><label>Notes</label><input id="sleep-notes" type="text" placeholder="optional"></div>
+      <button class="btn btn-primary" id="sleep-add" style="width:100%;">Log sleep</button></div>
+    <div class="card"><div class="card-title">This week<span class="tag">avg ${avg}h</span></div>
+      ${recent.length?recent.map(s=>`<div class="list-row"><div class="icon-badge" style="background:rgba(91,141,239,.12);">🌙</div><div class="main"><div class="ttl">${s.hours||'—'}h · quality ${s.quality||'—'}/5</div><div class="sub">${s.date}${s.notes?' · '+escapeHtml(s.notes):''}</div></div><button class="btn btn-icon btn-ghost btn-sm" data-del-sleep="${s.id}">✕</button></div>`).join(''):`<div class="empty">No sleep logged yet.</div>`}
+    </div></div>`;
+}
+function healthSkincare(){
+  const t=todayStr();
+  const am = !!STATE.skincare.amDone[t], pm = !!STATE.skincare.pmDone[t];
+  const streakAm = Object.values(STATE.skincare.amDone).filter(Boolean).length;
+  const streakPm = Object.values(STATE.skincare.pmDone).filter(Boolean).length;
+  return `<div class="grid grid-2">
+    <div class="card"><div class="card-title">Today's routine</div>
+      <div class="setting-row"><div><div class="stxt">Morning routine done</div><div class="ssub">cleanse · moisturize · SPF</div></div><div class="toggle ${am?'on':''}" id="skin-am"><div class="knob"></div></div></div>
+      <div class="setting-row"><div><div class="stxt">Evening routine done</div><div class="ssub">cleanse · treat · moisturize</div></div><div class="toggle ${pm?'on':''}" id="skin-pm"><div class="knob"></div></div></div>
+    </div>
+    <div class="card"><div class="card-title">Consistency</div><div class="stat-big" style="color:var(--teal)">${streakAm}</div><div class="stat-label">mornings completed all time</div><hr class="sep"><div class="stat-big" style="color:var(--violet)">${streakPm}</div><div class="stat-label">evenings completed all time</div></div>
+  </div>`;
+}
+function healthSports(){
+  const week = STATE.sports.filter(s=>(Date.now()-new Date(s.date).getTime())<7*86400000);
+  const totalMin = week.reduce((s,x)=>s+Number(x.duration||0),0);
+  const recent=[...STATE.sports].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  return `<div class="grid grid-2">
+    <div class="card"><div class="card-title">Log a session</div>
+      <div class="field"><label>Sport / activity</label><input id="sport-name" type="text" placeholder="e.g. football, gym"></div>
+      <div class="row"><div class="field"><label>Duration (min)</label><input id="sport-dur" type="number" min="0" placeholder="45"></div><div class="field"><label>Date</label><input id="sport-date" type="date" value="${todayStr()}"></div></div>
+      <div class="field"><label>Notes</label><input id="sport-notes" type="text" placeholder="optional"></div>
+      <button class="btn btn-teal" id="sport-add" style="width:100%;">Log session</button></div>
+    <div class="card"><div class="card-title">This week<span class="tag">${totalMin} min</span></div>
+      ${recent.length?recent.map(s=>`<div class="list-row"><div class="icon-badge" style="background:rgba(52,208,192,.12);">🏃</div><div class="main"><div class="ttl">${escapeHtml(s.sport)}</div><div class="sub">${s.date}${s.notes?' · '+escapeHtml(s.notes):''}</div></div><div class="amt" style="color:var(--teal)">${s.duration}m</div><button class="btn btn-icon btn-ghost btn-sm" data-del-sport="${s.id}">✕</button></div>`).join(''):`<div class="empty">No sessions yet.</div>`}
+    </div></div>`;
+}
+function healthDiet(){
+  const todayMeals = STATE.diet.filter(m=>m.date===todayStr());
+  return `<div class="grid grid-2">
+    <div class="card"><div class="card-title">Diet log<span class="tag">${todayMeals.length} today</span></div>
+      <div class="field"><label>What did you eat / drink</label><input id="diet-item" type="text" placeholder="e.g. chicken and rice"></div>
+      <div class="row"><select id="diet-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select><input id="diet-date" type="date" value="${todayStr()}"></div>
+      <button class="btn btn-primary" id="diet-add" style="width:100%;">Log it</button>
+      <hr class="sep">${todayMeals.length?todayMeals.map(m=>`<div class="list-row"><div class="icon-badge" style="background:rgba(242,160,61,.12);">🍽️</div><div class="main"><div class="ttl">${escapeHtml(m.item)}</div><div class="sub">${m.meal}</div></div><button class="btn btn-icon btn-ghost btn-sm" data-del-diet="${m.id}">✕</button></div>`).join(''):`<div class="empty">Nothing today.</div>`}
+    </div>
+    <div class="card"><div class="card-title">Pantry / fridge<span class="tag">so Emi knows what you've got</span></div>
+      <div class="row"><input id="pantry-item" type="text" placeholder="e.g. eggs, milk, bread"><button class="btn btn-ghost" id="pantry-add">Add</button></div>
+      <hr class="sep">${STATE.pantry.length?STATE.pantry.map(p=>`<div class="list-row"><div class="main"><div class="ttl">${escapeHtml(p.item)}</div></div><button class="btn btn-icon btn-ghost btn-sm" data-del-pantry="${p.id}">✕</button></div>`).join(''):`<div class="empty">Add what's in your fridge/pantry — ask Emi for breakfast ideas after.</div>`}
+    </div></div>`;
+}
+
+/* ============================================================ PROJECTS & IDEAS */
+function pageProjects(){
+  const unassigned = STATE.ideas.filter(i=>!i.projectId);
+  return `
+  <div class="topline"><div><div class="page-title">Projects & Ideas</div><div class="page-sub">Somewhere for every sudden idea to land</div></div></div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">New project</div>
+      <div class="field"><label>Project name</label><input id="proj-name" type="text" placeholder="e.g. YouTube channel, app idea"></div>
+      <div class="field"><label>Notes</label><input id="proj-notes" type="text" placeholder="what's it about"></div>
+      <button class="btn btn-primary" id="proj-add" style="width:100%;">Create project</button>
+      <hr class="sep"><div class="card-title">Quick idea capture</div>
+      <div class="row"><input id="idea-text" type="text" placeholder="just got an idea? drop it here"><select id="idea-proj"><option value="">unsorted</option>${STATE.projects.map(pr=>`<option value="${pr.id}">${escapeHtml(pr.name)}</option>`).join('')}</select></div>
+      <button class="btn btn-ghost" id="idea-add" style="width:100%;margin-top:8px;">Save idea</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Your projects<span class="tag">${STATE.projects.length}</span></div>
+      ${STATE.projects.length?STATE.projects.map(pr=>{
+        const ideas = STATE.ideas.filter(i=>i.projectId===pr.id);
+        const tasks = STATE.tasks.filter(t=>t.project===pr.id);
+        return `<div class="proj-card"><div class="proj-top"><div class="pname">${escapeHtml(pr.name)}</div><button class="btn btn-icon btn-ghost btn-sm" data-del-project="${pr.id}">✕</button></div>
+          <div class="stat-label">${escapeHtml(pr.notes||'')}</div>
+          <div class="stat-label" style="margin-top:6px;">${ideas.length} idea${ideas.length===1?'':'s'} · ${tasks.length} task${tasks.length===1?'':'s'}</div></div>`;
+      }).join(''):`<div class="empty">No projects yet — add your first one.</div>`}
+      <hr class="sep"><div class="card-title">Unsorted ideas<span class="tag">${unassigned.length}</span></div>
+      ${unassigned.length?unassigned.map(i=>`<div class="list-row"><div class="main"><div class="ttl">${escapeHtml(i.text)}</div><div class="sub">${i.date}</div></div><button class="btn btn-icon btn-ghost btn-sm" data-del-idea="${i.id}">✕</button></div>`).join(''):`<div class="empty">Nothing floating unsorted right now.</div>`}
+    </div>
+  </div>`;
+}
+
+/* ============================================================ CAREER */
+function pageCareer(){
+  const jobs=[...STATE.jobs].sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+  <div class="topline"><div><div class="page-title">Career</div><div class="page-sub">Job search, applications, and an AI agent that looks for real openings</div></div></div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">Log an application</div>
+      <div class="row"><input id="job-company" type="text" placeholder="Company"><input id="job-role" type="text" placeholder="Role"></div>
+      <div class="row"><select id="job-status"><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select><input id="job-date" type="date" value="${todayStr()}"></div>
+      <div class="field" style="margin-top:8px;"><input id="job-link" type="text" placeholder="link (optional)"></div>
+      <div class="field"><input id="job-notes" type="text" placeholder="notes (optional)"></div>
+      <button class="btn btn-primary" id="job-add" style="width:100%;">Add</button>
+      <hr class="sep"><div class="card-title">Your applications<span class="tag">${jobs.length}</span></div>
+      ${jobs.length?jobs.map(j=>`<div class="list-row"><div class="icon-badge" style="background:rgba(91,141,239,.12);">💼</div><div class="main"><div class="ttl">${escapeHtml(j.role)} · ${escapeHtml(j.company)}</div><div class="sub">${j.date}</div></div><span class="pill ${j.status==='Offer'?'green':j.status==='Rejected'?'rose':'blue'}">${j.status}</span><button class="btn btn-icon btn-ghost btn-sm" data-del-job="${j.id}">✕</button></div>`).join(''):`<div class="empty">Nothing logged yet.</div>`}
+    </div>
+    <div class="card">
+      <div class="card-title">AI job search agent<span class="tag">real web search</span></div>
+      <p class="stat-label">Emi will search the web for current listings that match what you give it.</p>
+      <div class="field"><label>Role</label><input id="jobsearch-role" type="text" placeholder="e.g. junior data analyst"></div>
+      <div class="field"><label>Location</label><input id="jobsearch-loc" type="text" placeholder="e.g. Cairo, or remote"></div>
+      <button class="btn btn-violet" id="jobsearch-run" style="width:100%;">Search for jobs</button>
+      <div id="jobsearch-result" style="margin-top:12px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.6;"></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================ EMI (AI, with tool-use + web search) */
+const EMI_TOOLS = [
+  {name:'add_task', description:"Add a new task to the user's task list / calendar.", input_schema:{type:'object', properties:{ title:{type:'string'}, date:{type:'string', description:'YYYY-MM-DD, default today'}, time:{type:'string', description:'HH:MM optional'}, category:{type:'string'} }, required:['title']}},
+  {name:'log_expense', description:"Log a spending or income transaction against the user's main EGP allowance.", input_schema:{type:'object', properties:{ amount:{type:'number'}, type:{type:'string', enum:['expense','income']}, category:{type:'string'}, desc:{type:'string'} }, required:['amount','type']}},
+  {name:'log_habit', description:"Log an occurrence ('slip') of a tracked bad habit, e.g. smoking or vaping.", input_schema:{type:'object', properties:{ habitName:{type:'string'}, trigger:{type:'string'}, mood:{type:'string'} }, required:['habitName']}},
+];
+function executeTool(name, input){
+  if(name==='add_task'){
+    STATE.tasks.push({id:uid(), title:input.title, date:input.date||todayStr(), time:input.time||'', category:input.category||'General', done:false});
+    save('tasks'); renderPage();
+    return `Added task "${input.title}" on ${input.date||todayStr()}.`;
+  }
+  if(name==='log_expense'){
+    STATE.finance.transactions.push({id:uid(), amount:Number(input.amount), type:input.type, category:input.category||'Other', desc:input.desc||'', date:todayStr()});
+    save('finance'); renderPage();
+    return `Logged ${input.type} of ${fmtMoney(input.amount)}. Remaining allowance: ${fmtMoney(financeRemaining())}.`;
+  }
+  if(name==='log_habit'){
+    let h = STATE.habits.find(x=>x.name.toLowerCase()===(input.habitName||'').toLowerCase());
+    if(!h){ h={id:uid(), name:input.habitName, builtin:false, logs:[], resetDate:null}; STATE.habits.push(h); }
+    h.logs.push({ts:new Date().toISOString(), trigger:input.trigger||'', mood:input.mood||''});
+    save('habits'); renderPage();
+    return `Logged a ${input.habitName} entry.`;
+  }
+  return 'Unknown action.';
+}
+function pageEmi(){
+  const tones = ['Supportive','Direct','Hype','Chill'];
+  return `
+  <div class="topline"><div><div class="page-title">Emi</div><div class="page-sub">Ask her to log things for you — she can act, not just chat</div></div>
+    <div class="row" style="max-width:340px;">
+      <select id="emi-tone" style="max-width:130px;">${tones.map(t=>`<option ${STATE.profile.tone===t?'selected':''}>${t}</option>`).join('')}</select>
+      <div class="setting-row" style="border:1px solid var(--line-solid);border-radius:10px;padding:7px 11px;flex:1;"><div class="stxt" style="font-size:11.5px;">Voice replies</div><div class="toggle ${STATE.automations.voiceReplies?'on':''}" id="voice-toggle"><div class="knob"></div></div></div>
+    </div></div>
+  <div class="card">
+    <div class="chat-box">
+      <div class="chat-scroll" id="chat-scroll">
+        ${STATE.chat.length===0?`<div class="emi-row"><div class="emi-avatar"></div><div class="bubble emi">Hey ${escapeHtml(STATE.profile.name)} — I'm Emi. Try: "log that I spent 50 on lunch" or "add task: call the dentist tomorrow" or "I smoked one, feeling stressed" — I'll actually save it, not just reply.</div></div>`:
+        STATE.chat.map(m=>m.role==='user'?`<div class="bubble me">${escapeHtml(m.content)}</div>`:`<div class="emi-row"><div class="emi-avatar"></div><div class="bubble emi">${escapeHtml(m.content)}</div></div>`).join('')}
+        <div id="typing-indicator" style="display:none;" class="emi-row"><div class="emi-avatar"></div><div class="bubble emi typing-dots"><span></span><span></span><span></span></div></div>
+      </div>
+      <div class="chat-input-row">
+        <div class="mic-btn" id="mic-btn" title="talk to Emi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></div>
+        <input id="chat-input" type="text" placeholder="Ask Emi anything, or tell her to log something...">
+        <button class="btn btn-primary" id="chat-send">Send</button>
+      </div>
+      <div class="row" style="margin-top:8px;"><button class="btn btn-sm btn-ghost" id="chat-checkin">Check in on my day</button><button class="btn btn-sm btn-ghost" id="chat-clear">Clear chat</button></div>
+    </div>
+  </div>`;
+}
+function scrollChatBottom(){ const el=document.getElementById('chat-scroll'); if(el) el.scrollTop=el.scrollHeight; }
+function buildSnapshot(){
+  const remaining=financeRemaining();
+  const openTasks=STATE.tasks.filter(t=>!t.done && t.date===todayStr());
+  const habitLines = STATE.habits.map(h=>`${h.name}: ${h.logs.filter(l=>l.ts.startsWith(todayStr())).length} today`).join(', ');
+  const todayMeals=STATE.diet.filter(m=>m.date===todayStr());
+  const pantry = STATE.pantry.map(p=>p.item).join(', ')||'empty';
+  const sportsWeek=STATE.sports.filter(s=>(Date.now()-new Date(s.date).getTime())<7*86400000);
+  return [
+    `User's name: ${STATE.profile.name}`,
+    `Main allowance remaining: ${fmtMoney(remaining)} of ${fmtMoney(STATE.finance.allowance)}`,
+    `Jimmy balance: ${fmtMoney(accBalance('jimmy'))} · Savings balance: ${fmtMoney(accBalance('savings'))}`,
+    `Open tasks today: ${openTasks.map(t=>t.title).join(', ')||'none'}`,
+    `Habits today: ${habitLines}`,
+    `Sports minutes this week: ${sportsWeek.reduce((s,x)=>s+Number(x.duration||0),0)}`,
+    `Meals today: ${todayMeals.map(m=>m.item).join(', ')||'none'}`,
+    `Pantry: ${pantry}`,
+  ].join('\n');
+}
+const TONE_LINES = {
+  Supportive: "warm, patient, and encouraging — never preachy, no judgement about slips or missed days.",
+  Direct: "brief and to the point — short sentences, clear next step, minimal fluff.",
+  Hype: "energetic and motivating, like a friend hyping you up, but still genuine and not over the top.",
+  Chill: "relaxed, low-pressure, casual — talk like a laid-back friend, not a coach.",
+};
+async function sendToEmi(userText){
+  STATE.chat.push({role:'user', content:userText});
+  renderPage(); scrollChatBottom();
+  document.getElementById('typing-indicator').style.display='flex';
+
+  const system = `You are Emi, a personal assistant built into "SLP", a life-tracking app for someone who has ADHD and juggles multiple sudden projects. Tone: ${TONE_LINES[STATE.profile.tone]||TONE_LINES.Supportive} Keep replies short (2-5 sentences) unless asked for more. You have tools to actually log tasks, expenses, and habit entries when the user asks you to — use them instead of just describing what you'd do. Never lecture about habits like smoking/vaping; be supportive if they come up. Amounts are in Egyptian Pounds (EGP).\n\nCURRENT SNAPSHOT:\n${buildSnapshot()}`;
+
+  let messages = STATE.chat.map(m=>({role:m.role, content:m.content}));
+  let rounds = 0;
+  let finalText = '';
+  try{
+    while(rounds < 4){
+      rounds++;
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1000, system, messages, tools: EMI_TOOLS })
+      });
+      const data = await resp.json();
+      const content = data.content || [];
+      const textBlocks = content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+      const toolUses = content.filter(b=>b.type==='tool_use');
+      if(textBlocks) finalText = textBlocks;
+      if(toolUses.length===0) break;
+      messages.push({role:'assistant', content});
+      const toolResults = toolUses.map(tu=>{
+        const result = executeTool(tu.name, tu.input||{});
+        return {type:'tool_result', tool_use_id:tu.id, content:result};
+      });
+      messages.push({role:'user', content:toolResults});
+    }
+    STATE.chat.push({role:'assistant', content: finalText || "Done."});
+    await save('chat');
+    document.getElementById('typing-indicator').style.display='none';
+    renderPage(); scrollChatBottom();
+    if(STATE.automations.voiceReplies) speak(finalText||'Done.');
+  }catch(e){
+    document.getElementById('typing-indicator').style.display='none';
+    STATE.chat.push({role:'assistant', content:"Couldn't connect just now — try again in a moment."});
+    renderPage();
+  }
+}
+async function runJobSearch(role, loc){
+  const box = document.getElementById('jobsearch-result');
+  box.textContent = 'Searching...';
+  try{
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6", max_tokens:1200,
+        system: "You are a job search assistant. Use web search to find real, current job listings matching the user's criteria. List 4-6 results as plain text: role, company, location, and a link on its own line for each. Keep descriptions to one short line. Don't quote job descriptions verbatim — summarize in your own words.",
+        messages: [{role:'user', content:`Find current job openings for: ${role}. Location: ${loc||'any'}.`}],
+        tools: [{type:'web_search_20250305', name:'web_search'}]
+      })
+    });
+    const data = await resp.json();
+    const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n\n');
+    box.textContent = text || 'No results came back — try a broader search.';
+  }catch(e){
+    box.textContent = "Couldn't run the search just now — try again in a moment.";
+  }
+}
+function speak(text){ try{ if(!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=1.02; u.pitch=1.05; window.speechSynthesis.speak(u); }catch(e){} }
+function setupSpeechRecognition(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return null; const r=new SR(); r.continuous=false; r.interimResults=false; r.lang='en-US'; return r; }
+
+/* ============================================================ HOME */
+function pageHome(){
+  const remaining=financeRemaining();
+  const pctBudget=Math.max(0,Math.min(100,Math.round(remaining/STATE.finance.allowance*100)));
+  const todayTasks=STATE.tasks.filter(t=>t.date===todayStr());
+  const doneToday=todayTasks.filter(t=>t.done).length;
+  const pctTasks=todayTasks.length?Math.round(doneToday/todayTasks.length*100):0;
+  const habitSlipsToday = STATE.habits.reduce((s,h)=>s+h.logs.filter(l=>l.ts.startsWith(todayStr())).length,0);
+  const wellbeingScore = Math.max(0,100-habitSlipsToday*15);
+  const ring=(pct,color,label,val)=>`<div class="ring-item"><svg width="68" height="68" viewBox="0 0 68 68"><circle cx="34" cy="34" r="27" fill="none" stroke="var(--panel-alt)" stroke-width="6"/><circle cx="34" cy="34" r="27" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${2*Math.PI*27}" stroke-dashoffset="${2*Math.PI*27*(1-pct/100)}" transform="rotate(-90 34 34)"/></svg><div class="rlabel">${label}</div><div class="rval">${val}</div></div>`;
+  const pie=pieSVGStyle(categoryBreakdown());
+  const upcoming=[...STATE.tasks].filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  return `
+  <div class="topline"><div><div class="page-title">${greetWord()}, ${escapeHtml(STATE.profile.name)}</div><div class="page-sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div></div></div>
+  <div class="hero">
+    <h2>Everything you're tracking, one place.</h2>
+    <p>Budget, tasks, habits — three rings, one you. Multiple projects going at once is fine — that's what the Projects tab is for. Ask Emi any time.</p>
+    <div class="rings-wrap">${ring(pctBudget,'var(--blue)','Budget left', fmtMoney(remaining))}${ring(pctTasks,'var(--teal)','Tasks today', todayTasks.length?`${doneToday}/${todayTasks.length}`:'—')}${ring(wellbeingScore,'var(--violet)','Wellbeing', wellbeingScore+'%')}</div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card"><div class="card-title">Today's tasks<span class="tag">${todayTasks.length} total</span></div>${upcoming.length?upcoming.map(taskRow).join(''):`<div class="empty">Nothing on your plate — add one on the Tasks tab.</div>`}</div>
+    <div class="card"><div class="card-title">Spending breakdown<span class="tag">this month</span></div><div class="pie-wrap"><div class="pie" style="background:${pie.bg}"></div><div class="legend">${pie.legend.length?pie.legend.map(l=>`<div class="legend-row"><div class="legend-dot" style="background:${l.color}"></div><div class="lname">${l.name}</div><div class="lval">${fmtMoney(l.val)}</div></div>`).join(''):`<div class="empty">Nothing spent yet this month.</div>`}</div></div>
+  </div>`;
+}
+
+/* ============================================================ SETTINGS */
+function pageSettings(){
+  const a=STATE.automations;
+  return `
+  <div class="topline"><div><div class="page-title">Settings & Automations</div><div class="page-sub">Rules that run on your data, and your account basics</div></div></div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">Profile</div>
+      <div class="field"><label>Your name (what SLP calls you)</label><input id="prof-name" type="text" value="${escapeHtml(STATE.profile.name)}"></div>
+      <button class="btn btn-ghost" id="prof-save">Save name</button>
+      <hr class="sep"><div class="card-title">Automations</div>
+      <div class="setting-row"><div><div class="stxt">Carry over unfinished tasks</div><div class="ssub">Undone tasks from past days move to today</div></div><div class="toggle ${a.carryOverTasks?'on':''}" id="auto-carry"><div class="knob"></div></div></div>
+      <div class="setting-row"><div><div class="stxt">Low balance alert</div><div class="ssub">Banner when allowance drops below threshold</div></div><div class="toggle ${a.lowBalanceAlert?'on':''}" id="auto-lowbal"><div class="knob"></div></div></div>
+      <div class="setting-row"><div><div class="stxt">Threshold (EGP)</div></div><input id="auto-threshold" type="number" value="${a.lowBalanceThreshold}" style="max-width:110px;"></div>
+      <div class="setting-row"><div><div class="stxt">AI nudges while app is open</div><div class="ssub">Occasional check-ins / idea prompts</div></div><div class="toggle ${a.aiNudges?'on':''}" id="auto-nudges"><div class="knob"></div></div></div>
+      <div class="setting-row"><div><div class="stxt">Morning nudge</div><div class="ssub">First time you open SLP each morning</div></div><div class="toggle ${a.morningNudge?'on':''}" id="auto-morning"><div class="knob"></div></div></div>
+      <button class="btn btn-ghost" id="settings-save" style="margin-top:10px;width:100%;">Save automation settings</button>
+      <hr class="sep"><div class="card-title">Browser notifications</div>
+      <div class="stat-label">Status: <b>${a.notifPermission}</b></div>
+      <button class="btn btn-ghost" id="notif-request" style="margin-top:8px;">Enable notifications</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Install SLP on your phone</div>
+      <div class="stat-label" style="line-height:1.75;">
+      <b>iPhone (Safari):</b> open this page → tap the Share icon → "Add to Home Screen" → Add. It now opens full-screen like an app.<br><br>
+      <b>Android (Chrome):</b> open this page → tap ⋮ menu → "Add to Home screen" / "Install app" → Install.<br><br>
+      <b>Windows/Mac (Chrome/Edge):</b> open this page → click the install icon in the address bar (or ⋮ menu → "Install SLP") → Install.<br><br>
+      Any of these give you a real icon that opens SLP full-screen, no browser bar. A native App Store/Play Store build is a separate step beyond what's built here — ask me and I'll walk you through packaging this with a tool like PWABuilder or Capacitor if you want that too.
+      </div>
+      <hr class="sep"><div class="card-title">Connecting a voice AI</div>
+      <div class="stat-label" style="line-height:1.75;">
+      This app already has voice built in — the mic button on Emi's tab uses your browser's built-in speech recognition, and "Voice replies" makes Emi speak back using your device's text-to-speech. Both work offline, no setup needed, best in Chrome/Edge/Safari.<br><br>
+      If you ever want a more natural voice (like ElevenLabs or OpenAI's voice API) instead of the built-in browser voice, that needs an API key and a bit of extra code — tell me and I'll add it.
+      </div>
+      <hr class="sep"><div class="card-title">Calendar</div>
+      <div class="stat-label">SLP can't do a live two-way Google Calendar sync from here (that needs a Google login flow and a backend). What it can do: the "Export to calendar" button on the Tasks tab downloads a real .ics file — open it and every calendar app (Google, Apple, Outlook) will import your tasks straight in.</div>
+      <hr class="sep"><div class="card-title">Data</div>
+      <button class="btn btn-danger" id="data-reset">Reset all SLP data</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================ EVENT BINDING */
+function bindPageEvents(){
+  const p=document.getElementById('page');
+
+  // FINANCE
+  const finAdd=document.getElementById('fin-add');
+  if(finAdd) finAdd.onclick=async()=>{ const amt=parseFloat(document.getElementById('fin-amt').value); if(!amt||amt<=0) return;
+    STATE.finance.transactions.push({id:uid(), amount:amt, type:document.getElementById('fin-type').value, category:document.getElementById('fin-cat').value, desc:document.getElementById('fin-desc').value, date:document.getElementById('fin-date').value||todayStr()});
+    await save('finance'); renderPage(); };
+  p.querySelectorAll('[data-del-tx]').forEach(el=>el.onclick=async()=>{ STATE.finance.transactions=STATE.finance.transactions.filter(t=>t.id!==el.dataset.delTx); await save('finance'); renderPage(); });
+  const allowSave=document.getElementById('fin-allowance-save');
+  if(allowSave) allowSave.onclick=async()=>{ const v=parseFloat(document.getElementById('fin-allowance').value); if(v>0){ STATE.finance.allowance=v; await save('finance'); renderPage(); } };
+  const txAdd=document.getElementById('tx-add');
+  if(txAdd) txAdd.onclick=async()=>{ const acc=document.getElementById('tx-acc').value; const dir=document.getElementById('tx-dir').value; const amt=parseFloat(document.getElementById('tx-amt').value); if(!amt||amt<=0) return;
+    STATE.finance[acc].transactions.push({id:uid(), type:dir, amount:amt, note:document.getElementById('tx-note').value, date:todayStr()}); await save('finance'); renderPage(); };
+
+  // TASKS
+  const taskAdd=document.getElementById('task-add');
+  if(taskAdd) taskAdd.onclick=async()=>{ const title=document.getElementById('task-title').value.trim(); if(!title) return;
+    STATE.tasks.push({id:uid(), title, date:document.getElementById('task-date').value||todayStr(), time:document.getElementById('task-time').value, category:document.getElementById('task-cat').value, project:document.getElementById('task-proj').value||null, done:false});
+    await save('tasks'); renderPage(); };
+  p.querySelectorAll('[data-toggle-task]').forEach(el=>el.onclick=async()=>{ const t=STATE.tasks.find(x=>x.id===el.dataset.toggleTask); if(t){ t.done=!t.done; await save('tasks'); renderPage(); } });
+  p.querySelectorAll('[data-del-task]').forEach(el=>el.onclick=async()=>{ STATE.tasks=STATE.tasks.filter(x=>x.id!==el.dataset.delTask); await save('tasks'); renderPage(); });
+  const calPrev=document.getElementById('cal-prev'); if(calPrev) calPrev.onclick=()=>{ STATE.calMonthOffset--; renderPage(); };
+  const calNext=document.getElementById('cal-next'); if(calNext) calNext.onclick=()=>{ STATE.calMonthOffset++; renderPage(); };
+  p.querySelectorAll('.cal-cell[data-date]').forEach(el=>el.onclick=()=>{ STATE.calSelectedDate=el.dataset.date; renderPage(); });
+  const icsBtn=document.getElementById('ics-export'); if(icsBtn) icsBtn.onclick=downloadICS;
+
+  // HABITS
+  const newHabitAdd=document.getElementById('new-habit-add');
+  if(newHabitAdd) newHabitAdd.onclick=async()=>{ const name=document.getElementById('new-habit-name').value.trim(); if(!name) return;
+    STATE.habits.push({id:uid(), name, builtin:false, logs:[], resetDate:null}); await save('habits'); renderPage(); };
+  p.querySelectorAll('[data-log-habit]').forEach(el=>el.onclick=async()=>{
+    const hid=el.dataset.logHabit; const h=STATE.habits.find(x=>x.id===hid); if(!h) return;
+    const trig=p.querySelector(`.habit-trigger[data-hid="${hid}"]`)?.value||'';
+    const mood=p.querySelector(`.habit-mood[data-hid="${hid}"]`)?.value||'';
+    h.logs.push({ts:new Date().toISOString(), trigger:trig, mood}); await save('habits'); renderPage(); });
+  p.querySelectorAll('[data-reset-habit]').forEach(el=>el.onclick=async()=>{
+    const h=STATE.habits.find(x=>x.id===el.dataset.resetHabit); if(h){ h.resetDate=new Date().toISOString(); await save('habits'); renderPage(); } });
+  p.querySelectorAll('[data-del-habit]').forEach(el=>el.onclick=async()=>{ STATE.habits=STATE.habits.filter(x=>x.id!==el.dataset.delHabit); await save('habits'); renderPage(); });
+
+  // HEALTH segmented
+  p.querySelectorAll('[data-hseg]').forEach(el=>el.onclick=()=>{ STATE.healthSeg=el.dataset.hseg; renderPage(); });
+  const sleepAdd=document.getElementById('sleep-add');
+  if(sleepAdd) sleepAdd.onclick=async()=>{ STATE.sleep.push({id:uid(), date:document.getElementById('sleep-date').value||todayStr(), bed:document.getElementById('sleep-bed').value, wake:document.getElementById('sleep-wake').value, hours:document.getElementById('sleep-hours').value, quality:document.getElementById('sleep-quality').value, notes:document.getElementById('sleep-notes').value}); await save('sleep'); renderPage(); };
+  p.querySelectorAll('[data-del-sleep]').forEach(el=>el.onclick=async()=>{ STATE.sleep=STATE.sleep.filter(x=>x.id!==el.dataset.delSleep); await save('sleep'); renderPage(); });
+  const skinAm=document.getElementById('skin-am'); if(skinAm) skinAm.onclick=async()=>{ const t=todayStr(); STATE.skincare.amDone[t]=!STATE.skincare.amDone[t]; await save('skincare'); renderPage(); };
+  const skinPm=document.getElementById('skin-pm'); if(skinPm) skinPm.onclick=async()=>{ const t=todayStr(); STATE.skincare.pmDone[t]=!STATE.skincare.pmDone[t]; await save('skincare'); renderPage(); };
+  const sportAdd=document.getElementById('sport-add');
+  if(sportAdd) sportAdd.onclick=async()=>{ const sport=document.getElementById('sport-name').value.trim(); const dur=parseFloat(document.getElementById('sport-dur').value); if(!sport||!dur) return;
+    STATE.sports.push({id:uid(), sport, duration:dur, date:document.getElementById('sport-date').value||todayStr(), notes:document.getElementById('sport-notes').value}); await save('sports'); renderPage(); };
+  p.querySelectorAll('[data-del-sport]').forEach(el=>el.onclick=async()=>{ STATE.sports=STATE.sports.filter(x=>x.id!==el.dataset.delSport); await save('sports'); renderPage(); });
+  const dietAdd=document.getElementById('diet-add');
+  if(dietAdd) dietAdd.onclick=async()=>{ const item=document.getElementById('diet-item').value.trim(); if(!item) return;
+    STATE.diet.push({id:uid(), item, meal:document.getElementById('diet-meal').value, date:document.getElementById('diet-date').value||todayStr()}); await save('diet'); renderPage(); };
+  p.querySelectorAll('[data-del-diet]').forEach(el=>el.onclick=async()=>{ STATE.diet=STATE.diet.filter(x=>x.id!==el.dataset.delDiet); await save('diet'); renderPage(); });
+  const pantryAdd=document.getElementById('pantry-add');
+  if(pantryAdd) pantryAdd.onclick=async()=>{ const item=document.getElementById('pantry-item').value.trim(); if(!item) return;
+    STATE.pantry.push({id:uid(), item}); await save('pantry'); renderPage(); };
+  p.querySelectorAll('[data-del-pantry]').forEach(el=>el.onclick=async()=>{ STATE.pantry=STATE.pantry.filter(x=>x.id!==el.dataset.delPantry); await save('pantry'); renderPage(); });
+
+  // PROJECTS & IDEAS
+  const projAdd=document.getElementById('proj-add');
+  if(projAdd) projAdd.onclick=async()=>{ const name=document.getElementById('proj-name').value.trim(); if(!name) return;
+    STATE.projects.push({id:uid(), name, notes:document.getElementById('proj-notes').value, date:todayStr()}); await save('projects'); renderPage(); };
+  p.querySelectorAll('[data-del-project]').forEach(el=>el.onclick=async()=>{ STATE.projects=STATE.projects.filter(x=>x.id!==el.dataset.delProject); await save('projects'); renderPage(); });
+  const ideaAdd=document.getElementById('idea-add');
+  if(ideaAdd) ideaAdd.onclick=async()=>{ const text=document.getElementById('idea-text').value.trim(); if(!text) return;
+    STATE.ideas.push({id:uid(), text, projectId:document.getElementById('idea-proj').value||null, date:todayStr()}); await save('ideas'); renderPage(); };
+  p.querySelectorAll('[data-del-idea]').forEach(el=>el.onclick=async()=>{ STATE.ideas=STATE.ideas.filter(x=>x.id!==el.dataset.delIdea); await save('ideas'); renderPage(); });
+
+  // CAREER
+  const jobAdd=document.getElementById('job-add');
+  if(jobAdd) jobAdd.onclick=async()=>{ const company=document.getElementById('job-company').value.trim(); const role=document.getElementById('job-role').value.trim(); if(!company||!role) return;
+    STATE.jobs.push({id:uid(), company, role, status:document.getElementById('job-status').value, date:document.getElementById('job-date').value||todayStr(), link:document.getElementById('job-link').value, notes:document.getElementById('job-notes').value}); await save('jobs'); renderPage(); };
+  p.querySelectorAll('[data-del-job]').forEach(el=>el.onclick=async()=>{ STATE.jobs=STATE.jobs.filter(x=>x.id!==el.dataset.delJob); await save('jobs'); renderPage(); });
+  const jobsearchRun=document.getElementById('jobsearch-run');
+  if(jobsearchRun) jobsearchRun.onclick=()=>{ const role=document.getElementById('jobsearch-role').value.trim(); const loc=document.getElementById('jobsearch-loc').value.trim(); if(!role) return; runJobSearch(role, loc); };
+
+  // EMI
+  const chatSend=document.getElementById('chat-send'); const chatInput=document.getElementById('chat-input');
+  if(chatSend) chatSend.onclick=()=>{ const v=chatInput.value.trim(); if(!v) return; chatInput.value=''; sendToEmi(v); };
+  if(chatInput) chatInput.onkeydown=(e)=>{ if(e.key==='Enter') chatSend.click(); };
+  const chatCheckin=document.getElementById('chat-checkin'); if(chatCheckin) chatCheckin.onclick=()=>sendToEmi("Can you check in on how my day is going based on my tracked data?");
+  const chatClear=document.getElementById('chat-clear'); if(chatClear) chatClear.onclick=async()=>{ STATE.chat=[]; await save('chat'); renderPage(); };
+  const emiTone=document.getElementById('emi-tone'); if(emiTone) emiTone.onchange=async()=>{ STATE.profile.tone=emiTone.value; await save('profile'); };
+  const micBtn=document.getElementById('mic-btn');
+  if(micBtn) micBtn.onclick=()=>{ if(!recognition) recognition=setupSpeechRecognition(); if(!recognition){ alert('Voice input is not supported in this browser.'); return; }
+    if(listening){ recognition.stop(); return; } listening=true; micBtn.classList.add('listening'); recognition.start();
+    recognition.onresult=(e)=>{ const text=e.results[0][0].transcript; listening=false; micBtn.classList.remove('listening'); sendToEmi(text); };
+    recognition.onerror=()=>{ listening=false; micBtn.classList.remove('listening'); };
+    recognition.onend=()=>{ listening=false; micBtn.classList.remove('listening'); }; };
+  const voiceToggle=document.getElementById('voice-toggle'); if(voiceToggle) voiceToggle.onclick=async()=>{ STATE.automations.voiceReplies=!STATE.automations.voiceReplies; await save('automations'); renderPage(); };
+
+  // SETTINGS
+  const profSave=document.getElementById('prof-save'); if(profSave) profSave.onclick=async()=>{ STATE.profile.name=document.getElementById('prof-name').value.trim()||'friend'; await save('profile'); renderPage(); };
+  const bindToggle=(id,key)=>{ const el=document.getElementById(id); if(el) el.onclick=async()=>{ STATE.automations[key]=!STATE.automations[key]; await save('automations'); renderPage(); }; };
+  bindToggle('auto-carry','carryOverTasks'); bindToggle('auto-lowbal','lowBalanceAlert'); bindToggle('auto-nudges','aiNudges'); bindToggle('auto-morning','morningNudge');
+  const settingsSave=document.getElementById('settings-save'); if(settingsSave) settingsSave.onclick=async()=>{ STATE.automations.lowBalanceThreshold=parseFloat(document.getElementById('auto-threshold').value)||0; await save('automations'); renderPage(); };
+  const notifReq=document.getElementById('notif-request'); if(notifReq) notifReq.onclick=async()=>{ if(!('Notification' in window)){ alert('Notifications not supported in this browser.'); return; } const perm=await Notification.requestPermission(); STATE.automations.notifPermission=perm; await save('automations'); renderPage(); };
+  const dataReset=document.getElementById('data-reset'); if(dataReset) dataReset.onclick=async()=>{
+    if(!confirm('This clears everything tracked in SLP. Continue?')) return;
+    STATE.finance={allowance:2000, transactions:[], jimmy:{transactions:[]}, savings:{transactions:[]}};
+    STATE.tasks=[]; STATE.habits=[{id:'h_smoking',name:'Smoking',builtin:true,logs:[],resetDate:null},{id:'h_vaping',name:'Vaping',builtin:true,logs:[],resetDate:null}];
+    STATE.sleep=[]; STATE.skincare={amDone:{},pmDone:{}}; STATE.sports=[]; STATE.diet=[]; STATE.pantry=[]; STATE.projects=[]; STATE.ideas=[]; STATE.jobs=[]; STATE.chat=[];
+    for(const k of ['finance','tasks','habits','sleep','skincare','sports','diet','pantry','projects','ideas','jobs','chat']) await save(k);
+    renderPage(); };
+}
+
+/* ---------------- boot ---------------- */
+async function boot(){
+  await loadAll();
+  renderNav();
+  renderPage();
+  checkMorningNudge();
+  nudgeTimer = setInterval(maybeNudge, 25*60*1000);
+}
+boot();
+</script>
+</body>
+</html>
